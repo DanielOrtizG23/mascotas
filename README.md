@@ -63,8 +63,9 @@ Tienda en línea pequeña y estática enfocada en **alimento para mascotas** (ga
 ## Configuración antes de publicar
 
 - **Número de WhatsApp:** cambia `whatsappNumber` en [src/data/site.ts](src/data/site.ts). Debe incluir el código de país sin `+` ni espacios (por ejemplo `573001234567`).
-- **Productos:** edita el arreglo `products` en [src/data/products.ts](src/data/products.ts). Cada producto necesita un `slug` único, que define la URL.
-- **Imágenes:** reemplaza `public/images/product-placeholder.svg` por fotos reales y actualiza `image` en cada producto.
+- **Productos:** edita el arreglo `productInputs` en [src/data/products.ts](src/data/products.ts). Cada producto necesita un `slug` único (define la URL), una `species` (`perros` o `gatos`) y una `category` (`alimento`, `premios` o `arena`). Solo se muestran las categorías definidas para cada mascota en `speciesCategories`.
+- **Precios y margen:** el precio se calcula desde `cost` (costo de referencia en COP) con `marginRate` (30%), redondeado a $100. Cambia `marginRate` para ajustar todo el catálogo.
+- **Imágenes:** cada producto usa `/images/<especie>-<categoría>.svg` (por ejemplo `gatos-arena.svg`). Para fotos reales, agrega los archivos en `public/images/` con esos nombres o cambia `image` en el mapeo final de `products`.
 - **Moneda:** `currency` y `locale` están en `src/data/site.ts` (actualmente `COP` y `es-CO`).
 
 ## Requisitos

@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProductCard from '../components/ProductCard.astro';
-import { products, speciesInfo, speciesList, type Species } from '../data/products';
+import { categoryInfo, products, speciesCategories, speciesInfo, speciesList, type Species } from '../data/products';
 
 export function getStaticPaths() {
   return speciesList.map((species) => ({ params: { species }, props: { species } }));
@@ -13,7 +13,13 @@ interface Props {
 
 const { species } = Astro.props;
 const info = speciesInfo[species];
-const items = products.filter((product) => product.species === species);
+const sections = speciesCategories[species]
+  .map((category) => ({
+    category,
+    ...categoryInfo[category],
+    items: products.filter((product) => product.species === species && product.category === category),
+  }))
+  .filter((section) => section.items.length > 0);
 ---
 
 <BaseLayout title={info.title} description={info.description}>
@@ -22,14 +28,29 @@ const items = products.filter((product) => product.species === species);
 			<span class="eyebrow">{info.label}</span>
 			<h1>{info.title}</h1>
 			<p>{info.description}</p>
+			<nav class="chips" aria-label="Categorías">
+				{sections.map((section) => <a class="chip" href={`#${section.category}`}>{section.label}</a>)}
+			</nav>
 		</div>
 	</section>
 
-	<section class="section">
-		<div class="container grid">
-			{items.map((product) => <ProductCard product={product} />)}
-		</div>
-	</section>
+	{
+		sections.map((section) => (
+			<section class="section" id={section.category}>
+				<div class="container">
+					<div class="section__header">
+						<div>
+							<h2>{section.label} para {info.label.toLowerCase()}</h2>
+							<p>{section.description}</p>
+						</div>
+					</div>
+					<div class="grid">
+						{section.items.map((product) => <ProductCard product={product} />)}
+					</div>
+				</div>
+			</section>
+		))
+	}
 </BaseLayout>
 
 <style>
@@ -47,12 +68,37 @@ const items = products.filter((product) => product.species === species);
 		color: var(--color-muted);
 		font-size: 1.1rem;
 		max-width: 36rem;
-		margin: 0;
+		margin: 0 0 1.5rem;
+	}
+
+	.chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.6rem;
+	}
+
+	.chip {
+		padding: 0.5rem 1rem;
+		border-radius: 999px;
+		background: var(--color-white);
+		border: 1px solid var(--color-border);
+		color: var(--color-ink);
+		font-weight: 600;
+		text-decoration: none;
+	}
+
+	.chip:hover {
+		border-color: var(--color-primary);
+		color: var(--color-primary);
 	}
 
 	.grid {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
 		gap: 1.5rem;
+	}
+
+	section[id] {
+		scroll-margin-top: 5rem;
 	}
 </style>
